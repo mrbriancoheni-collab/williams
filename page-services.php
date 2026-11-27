@@ -60,7 +60,7 @@ if ( $services_query->have_posts() ) : ?>
 					<span class="service-price-amount"><?php echo esc_html( $price ); ?></span>
 				</div>
 				<?php endif; ?>
-				<a href="<?php the_permalink(); ?>" class="service-link">
+				<a href="<?php the_permalink(); ?>" class="service-link" aria-label="<?php printf( esc_attr__( 'Learn more about %s', 'aquapro' ), esc_attr( get_the_title() ) ); ?>">
 					<?php _e( 'Learn More', 'aquapro' ); ?> <i class="fas fa-arrow-right" aria-hidden="true"></i>
 				</a>
 			</article>

@@ -43,7 +43,7 @@ get_header();
 						<p class="post-excerpt"><?php echo aquapro_excerpt( 20 ); ?></p>
 						<div class="post-meta">
 							<span><?php the_date(); ?></span>
-							<a href="<?php the_permalink(); ?>" style="color:var(--color-primary);font-weight:700;font-size:0.85rem;"><?php _e( 'Read More →', 'aquapro' ); ?></a>
+							<a href="<?php the_permalink(); ?>" style="color:var(--color-primary);font-weight:700;font-size:0.85rem;" aria-label="<?php printf( esc_attr__( 'Read more: %s', 'aquapro' ), esc_attr( get_the_title() ) ); ?>"><?php _e( 'Read More →', 'aquapro' ); ?></a>
 						</div>
 					</div>
 				</article>

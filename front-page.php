@@ -335,7 +335,7 @@ $reviews    = get_theme_mod( 'aquapro_reviews', '500+' );
 					<li class="service-feature"><?php echo esc_html( $feat ); ?></li>
 					<?php endforeach; ?>
 				</ul>
-				<a href="<?php echo esc_url( $service['link'] ); ?>" class="service-link">
+				<a href="<?php echo esc_url( $service['link'] ); ?>" class="service-link" aria-label="<?php printf( esc_attr__( 'Learn more about %s', 'aquapro' ), esc_attr( $service['name'] ) ); ?>">
 					<?php _e( 'Learn More', 'aquapro' ); ?>
 					<i class="fas fa-arrow-right" aria-hidden="true"></i>
 				</a>
@@ -847,7 +847,7 @@ if ( $blog_query->have_posts() ) : ?>
 					<p class="post-excerpt"><?php echo aquapro_excerpt( 20 ); ?></p>
 					<div class="post-meta">
 						<span><?php the_date(); ?></span>
-						<a href="<?php the_permalink(); ?>" style="color:var(--color-primary);font-weight:700;font-size:0.85rem;">
+						<a href="<?php the_permalink(); ?>" style="color:var(--color-primary);font-weight:700;font-size:0.85rem;" aria-label="<?php printf( esc_attr__( 'Read more: %s', 'aquapro' ), esc_attr( get_the_title() ) ); ?>">
 							<?php _e( 'Read More →', 'aquapro' ); ?>
 						</a>
 					</div>

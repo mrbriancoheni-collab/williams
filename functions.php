@@ -76,19 +76,18 @@ function aquapro_scripts() {
 		null
 	);
 
-	// Font Awesome (CDN)
-	wp_enqueue_style(
-		'font-awesome',
-		'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-		array(),
-		'6.5.1'
-	);
+	// Font Awesome — subsets: core + solid + brands + regular (~65% smaller than all.min.css)
+	// fas = solid, fab = brands, far = regular (used for empty stars in aquapro_stars())
+	wp_enqueue_style( 'font-awesome-core',    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/fontawesome.min.css', array(), '6.5.1' );
+	wp_enqueue_style( 'font-awesome-solid',   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/solid.min.css',       array( 'font-awesome-core' ), '6.5.1' );
+	wp_enqueue_style( 'font-awesome-brands',  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/brands.min.css',      array( 'font-awesome-core' ), '6.5.1' );
+	wp_enqueue_style( 'font-awesome-regular', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/regular.min.css',     array( 'font-awesome-core' ), '6.5.1' );
 
 	// Main stylesheet
 	wp_enqueue_style(
 		'aquapro-style',
 		get_stylesheet_uri(),
-		array( 'aquapro-fonts', 'font-awesome' ),
+		array( 'aquapro-fonts', 'font-awesome-solid', 'font-awesome-brands', 'font-awesome-regular' ),
 		$ver
 	);
 
@@ -132,6 +131,48 @@ function aquapro_scripts() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'aquapro_scripts' );
+
+// ============================================================
+// PERFORMANCE OPTIMIZATIONS
+// ============================================================
+
+// Dequeue unused WordPress default styles (render-blocking, never needed in custom themes)
+add_action( 'wp_enqueue_scripts', function() {
+	wp_dequeue_style( 'wp-block-library' );
+	wp_dequeue_style( 'wp-block-library-theme' );
+	wp_dequeue_style( 'global-styles' );
+	wp_dequeue_style( 'classic-theme-styles' );
+}, 100 );
+
+// Load Google Fonts and Font Awesome asynchronously (non-render-blocking)
+add_filter( 'style_loader_tag', function( $html, $handle ) {
+	static $defer = array( 'aquapro-fonts', 'font-awesome-core', 'font-awesome-solid', 'font-awesome-brands', 'font-awesome-regular' );
+	if ( ! in_array( $handle, $defer, true ) || is_admin() ) return $html;
+	$async = str_replace( " media='all'", " media='print' onload=\"this.media='all'\"", $html );
+	return $async . '<noscript>' . $html . '</noscript>';
+}, 10, 2 );
+
+// Preload LCP resource: hero image (if set) and site logo
+add_action( 'wp_head', function() {
+	// Hero background image — only the front page renders one
+	if ( is_front_page() ) {
+		$hero_id = get_theme_mod( 'aquapro_hero_image', 0 );
+		if ( $hero_id ) {
+			$hero_url = wp_get_attachment_image_url( (int) $hero_id, 'aquapro-hero' );
+			if ( $hero_url ) {
+				echo '<link rel="preload" as="image" href="' . esc_url( $hero_url ) . '" fetchpriority="high">' . "\n";
+			}
+		}
+	}
+	// Site logo — likely above-fold on every page
+	$logo_id = get_theme_mod( 'custom_logo' );
+	if ( $logo_id ) {
+		$logo_url = wp_get_attachment_image_url( (int) $logo_id, 'full' );
+		if ( $logo_url ) {
+			echo '<link rel="preload" as="image" href="' . esc_url( $logo_url ) . '" fetchpriority="high">' . "\n";
+		}
+	}
+}, 1 );
 
 // ============================================================
 // WIDGET AREAS
